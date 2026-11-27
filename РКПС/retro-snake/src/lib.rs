@@ -209,3 +209,53 @@ mod unit {
         assert_eq!(game.board.fruit, None);
     }
 }
+
+#[cfg(target_os = "android")]
+mod android {
+    use super::*;
+    use std::ffi::c_void;
+
+    // Static JNI methods use two leading opaque pointers: JNIEnv* and jclass.
+    // The adapters use only primitive arguments and do not dereference either.
+    #[no_mangle]
+    extern "system" fn Java_dev_retrosnake_game_MainActivity_nativeReset(
+        _: *mut c_void, _: *mut c_void, seed: i32,
+    ) {
+        snake_reset(seed as u32);
+    }
+
+    #[no_mangle]
+    extern "system" fn Java_dev_retrosnake_game_MainActivity_nativeTick(
+        _: *mut c_void, _: *mut c_void, direction: i32,
+    ) {
+        snake_tick(direction);
+    }
+
+    #[no_mangle]
+    extern "system" fn Java_dev_retrosnake_game_MainActivity_nativeTile(
+        _: *mut c_void, _: *mut c_void, x: i32, y: i32,
+    ) -> i32 {
+        snake_tile(x, y)
+    }
+
+    #[no_mangle]
+    extern "system" fn Java_dev_retrosnake_game_MainActivity_nativeScore(
+        _: *mut c_void, _: *mut c_void,
+    ) -> i32 {
+        snake_score()
+    }
+
+    #[no_mangle]
+    extern "system" fn Java_dev_retrosnake_game_MainActivity_nativePhase(
+        _: *mut c_void, _: *mut c_void,
+    ) -> i32 {
+        snake_phase()
+    }
+
+    #[no_mangle]
+    extern "system" fn Java_dev_retrosnake_game_MainActivity_nativePointerBits(
+        _: *mut c_void, _: *mut c_void,
+    ) -> i32 {
+        snake_pointer_bits() as i32
+    }
+}
