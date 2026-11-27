@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Retro Snake</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header><h1>Retro Snake</h1><span id="arch">Wasm</span></header>
+    <div class="info">
+      <p>Счёт <output id="score">000</output></p>
+      <p id="status" role="status">Загрузка…</p>
+    </div>
+    <canvas id="board" width="320" height="320" aria-label="Игровое поле 16 на 16"></canvas>
+    <div class="actions">
+      <button id="start" disabled>Начать</button>
+      <button id="pause" disabled>Пауза</button>
+    </div>
+    <div class="pad" aria-label="Кнопки направления">
+      <button data-dir="0" aria-label="Вверх">↑</button>
+      <button data-dir="3" aria-label="Влево">←</button>
+      <button data-dir="2" aria-label="Вниз">↓</button>
+      <button data-dir="1" aria-label="Вправо">→</button>
+    </div>
+    <p class="keys">Стрелки / WASD · пробел — заново · P — пауза</p>
+  </main>
+  <script src="game.js" type="module"></script>
+</body>
+</html>

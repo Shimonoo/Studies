@@ -1,0 +1,13 @@
+import assert from "node:assert/strict";
+import { readFile } from "node:fs/promises";
+const bytes = await readFile(new URL("./retro_snake.wasm", import.meta.url));
+const { instance: { exports: api } } = await WebAssembly.instantiate(bytes);
+assert.equal(api.snake_pointer_bits(), 32);
+api.snake_reset(15);
+assert.equal(api.snake_tile(7, 8), 2);
+api.snake_tick(3);
+assert.equal(api.snake_tile(8, 8), 2);
+for (let n = 0; n < 8; n++) api.snake_tick(-1);
+assert.equal(api.snake_phase(), 1);
+assert.equal(api.snake_tile(15, 8), 2);
+console.log("Wasm smoke test: OK (32-bit VM; reset, tile, tick, phase)");
