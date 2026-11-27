@@ -1,0 +1,30 @@
+name: Retro Snake checks
+on:
+  push:
+    paths:
+      - 'РКПС/retro-snake/**'
+      - '.github/workflows/retro-snake.yml'
+  pull_request:
+    paths:
+      - 'РКПС/retro-snake/**'
+      - '.github/workflows/retro-snake.yml'
+permissions:
+  contents: read
+jobs:
+  cargo:
+    strategy:
+      matrix:
+        os: [ubuntu-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        working-directory: РКПС/retro-snake
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup update stable
+      - run: cargo test --locked
+      - run: cargo run --release --locked --bin snake -- --arch
+      - if: runner.os == 'Linux'
+        run: |
+          rustup target add wasm32-unknown-unknown
+          make web-test

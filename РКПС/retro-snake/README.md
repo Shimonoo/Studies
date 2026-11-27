@@ -29,7 +29,7 @@ curl --proto '=https' --tlsv1.2 -sSf https://sh.rustup.rs | sh
 source "$HOME/.cargo/env"
 ```
 
-В Terminal перейди в распакованную папку проекта. Для инструкции ниже предполагается путь `/Users/dmitriy/Desktop/РКПС/retro-snake`.
+В Terminal перейди в распакованную папку проекта. Для инструкции ниже предполагается путь `/Users/dmitriy/Desktop/РКПС/project/retro-snake`.
 
 ### macOS
 
