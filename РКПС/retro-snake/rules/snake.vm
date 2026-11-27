@@ -1,0 +1,84 @@
+# Locals: 0 next x, 1 next y, 2 whether the next cell has fruit.
+# All coordinates and status decisions are computed by this script.
+requested
+heading
+sub
+push 2
+eq
+requested
+heading
+sub
+push -2
+eq
+or
+jump_if keep
+requested
+turn
+keep:
+head_x
+heading
+push 1
+eq
+add
+heading
+push 3
+eq
+sub
+store 0
+head_y
+heading
+push 2
+eq
+add
+heading
+push 0
+eq
+sub
+store 1
+
+load 0
+push 0
+lt
+load 1
+push 0
+lt
+or
+load 0
+size
+lt
+not
+or
+load 1
+size
+lt
+not
+or
+jump_if crash
+
+load 0
+load 1
+is_fruit
+store 2
+load 0
+load 1
+load 2
+blocked
+jump_if crash
+load 0
+load 1
+load 2
+move
+load 2
+jump_if eaten
+halt
+eaten:
+score
+spawn
+jump_if finished
+halt
+finished:
+win
+halt
+crash:
+lose
+halt

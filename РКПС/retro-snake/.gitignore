@@ -1,0 +1,8 @@
+/target/
+/web/retro_snake.wasm
+/android/.gradle/
+/android/.idea/
+/android/local.properties
+/android/**/build/
+/android/app/src/main/jniLibs/
+.DS_Store
