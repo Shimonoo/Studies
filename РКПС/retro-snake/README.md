@@ -56,7 +56,7 @@ make serve
 
 1. Открой в Android Studio папку `android` из проекта. Для Gradle выбери встроенный JDK или JDK 17+. Проект использует Android Gradle Plugin 8.9.2 и Gradle Wrapper 8.11.1.
 2. В **Tools → SDK Manager → SDK Platforms** поставь **Android 15 / API 35**. В **SDK Tools** установи Android SDK Build-Tools 35 и Android SDK Platform-Tools. Для пересборки Rust включи **Show Package Details** и установи **NDK (Side by side) 28.2.13676358**.
-3. Для запуска из архива используй приложенные ARM-библиотеки. Для чистого клона или после правок Rust пересобери их из корня проекта:
+3. В репозитории и архиве есть готовые ARM-библиотеки. После правок Rust пересобери их из корня проекта:
 
 ```bash
 rustup target add aarch64-linux-android armv7-linux-androideabi
@@ -89,14 +89,14 @@ make web-test
 5. Открой `rules/snake.vm` и `src/vm.rs`. Покажи, где принимается решение о столкновении и как ВМ исполняет `jump_if`.
 6. Покажи `git log --oneline` и адрес публичного репозитория.
 
-## Публикация Git
+## Репозиторий Git
 
-Распакованный проект содержит историю Git. Создай **пустой публичный** репозиторий в своём аккаунте GitHub без начального README. В корне проекта выполни:
+Проект опубликован в [Shimonoo/Studies](https://github.com/Shimonoo/Studies) в папке `РКПС/retro-snake`.
 
 ```bash
-git log --oneline
-git remote add origin https://github.com/ТВОЙ-ЛОГИН/retro-snake.git
-git push -u origin main
+git clone https://github.com/Shimonoo/Studies.git
+cd Studies/РКПС/retro-snake
+make test
 ```
 
-Подставь свой логин. Проверь, что репозиторий открывается без авторизации. GitHub публикует исходники и workflow. Сборки Wasm и Android из архива можно пересобрать из исходников.
+Семь этапов разработки перенесены отдельными коммитами. В сообщениях сохранены хэши исходных коммитов. Новые хэши отражают размещение проекта внутри Studies. Корневой workflow `.github/workflows/retro-snake.yml` выполняет проверки Linux, macOS и Wasm при изменениях проекта.
