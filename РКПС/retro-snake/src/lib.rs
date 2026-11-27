@@ -40,20 +40,31 @@ impl Host for Board {
         }
     }
 
-    fn turn(&mut self, direction: i32) { self.heading = direction; }
-    fn fruit_at(&self, x: i32, y: i32) -> bool { self.fruit == Some((x, y)) }
+    fn turn(&mut self, direction: i32) {
+        self.heading = direction;
+    }
+    fn fruit_at(&self, x: i32, y: i32) -> bool {
+        self.fruit == Some((x, y))
+    }
 
     fn blocked(&self, x: i32, y: i32, grow: bool) -> bool {
         let occupied = self.snake.len() - usize::from(!grow);
-        self.snake.iter().take(occupied).any(|&point| point == (x, y))
+        self.snake
+            .iter()
+            .take(occupied)
+            .any(|&point| point == (x, y))
     }
 
     fn advance(&mut self, x: i32, y: i32, grow: bool) {
-        if !grow { self.snake.pop_back(); }
+        if !grow {
+            self.snake.pop_back();
+        }
         self.snake.push_front((x, y));
     }
 
-    fn score(&mut self) { self.score += 1; }
+    fn score(&mut self) {
+        self.score += 1;
+    }
 
     fn spawn(&mut self) -> bool {
         let free: Vec<_> = (0..SIZE)
@@ -93,12 +104,17 @@ impl Game {
             rng: if seed == 0 { 1 } else { seed },
         };
         board.spawn();
-        Self { board, program: vm::assemble(SCRIPT).expect("invalid bundled rules") }
+        Self {
+            board,
+            program: vm::assemble(SCRIPT).expect("invalid bundled rules"),
+        }
     }
 
     /// Direction indices: up, right, down, left. Other values keep the heading.
     pub fn tick(&mut self, direction: i32) {
-        if self.board.phase != Phase::Playing { return; }
+        if self.board.phase != Phase::Playing {
+            return;
+        }
         self.board.requested = if (0..4).contains(&direction) {
             direction
         } else {
@@ -107,16 +123,25 @@ impl Game {
         vm::execute(&self.program, &mut self.board).expect("bundled rules failed");
     }
 
-    pub fn score(&self) -> i32 { self.board.score }
-    pub fn phase(&self) -> Phase { self.board.phase }
+    pub fn score(&self) -> i32 {
+        self.board.score
+    }
+    pub fn phase(&self) -> Phase {
+        self.board.phase
+    }
 
     /// 0 empty, 1 body, 2 head, 3 fruit.
     pub fn tile(&self, x: i32, y: i32) -> i32 {
         let point = (x, y);
-        if self.board.snake.front() == Some(&point) { 2 }
-        else if self.board.snake.contains(&point) { 1 }
-        else if self.board.fruit == Some(point) { 3 }
-        else { 0 }
+        if self.board.snake.front() == Some(&point) {
+            2
+        } else if self.board.snake.contains(&point) {
+            1
+        } else if self.board.fruit == Some(point) {
+            3
+        } else {
+            0
+        }
     }
 }
 
@@ -162,9 +187,15 @@ mod unit {
     #[test]
     fn vm_rejects_underflow_and_endless_code() {
         let mut game = Game::new(42);
-        assert_eq!(vm::execute(&[Op::Add], &mut game.board), Err("stack underflow"));
+        assert_eq!(
+            vm::execute(&[Op::Add], &mut game.board),
+            Err("stack underflow")
+        );
         let code = vm::assemble("again:\npush 1\njump_if again").unwrap();
-        assert_eq!(vm::execute(&code, &mut game.board), Err("instruction budget exceeded"));
+        assert_eq!(
+            vm::execute(&code, &mut game.board),
+            Err("instruction budget exceeded")
+        );
     }
 
     #[test]
@@ -219,42 +250,52 @@ mod android {
     // The adapters use only primitive arguments and do not dereference either.
     #[no_mangle]
     extern "system" fn Java_dev_retrosnake_game_MainActivity_nativeReset(
-        _: *mut c_void, _: *mut c_void, seed: i32,
+        _: *mut c_void,
+        _: *mut c_void,
+        seed: i32,
     ) {
         snake_reset(seed as u32);
     }
 
     #[no_mangle]
     extern "system" fn Java_dev_retrosnake_game_MainActivity_nativeTick(
-        _: *mut c_void, _: *mut c_void, direction: i32,
+        _: *mut c_void,
+        _: *mut c_void,
+        direction: i32,
     ) {
         snake_tick(direction);
     }
 
     #[no_mangle]
     extern "system" fn Java_dev_retrosnake_game_MainActivity_nativeTile(
-        _: *mut c_void, _: *mut c_void, x: i32, y: i32,
+        _: *mut c_void,
+        _: *mut c_void,
+        x: i32,
+        y: i32,
     ) -> i32 {
         snake_tile(x, y)
     }
 
     #[no_mangle]
     extern "system" fn Java_dev_retrosnake_game_MainActivity_nativeScore(
-        _: *mut c_void, _: *mut c_void,
+        _: *mut c_void,
+        _: *mut c_void,
     ) -> i32 {
         snake_score()
     }
 
     #[no_mangle]
     extern "system" fn Java_dev_retrosnake_game_MainActivity_nativePhase(
-        _: *mut c_void, _: *mut c_void,
+        _: *mut c_void,
+        _: *mut c_void,
     ) -> i32 {
         snake_phase()
     }
 
     #[no_mangle]
     extern "system" fn Java_dev_retrosnake_game_MainActivity_nativePointerBits(
-        _: *mut c_void, _: *mut c_void,
+        _: *mut c_void,
+        _: *mut c_void,
     ) -> i32 {
         snake_pointer_bits() as i32
     }

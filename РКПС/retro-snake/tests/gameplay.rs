@@ -5,13 +5,17 @@ fn opposite_direction_is_ignored_and_wall_ends_game() {
     let mut game = Game::new(15);
     game.tick(3);
     assert_eq!(game.tile(8, 8), 2);
-    for _ in 0..8 { game.tick(-1); }
+    for _ in 0..8 {
+        game.tick(-1);
+    }
     assert_eq!(game.phase(), Phase::Lost);
     assert_eq!(game.tile(15, 8), 2);
 }
 
 fn snapshot(game: &Game) -> Vec<i32> {
-    (0..SIZE).flat_map(|y| (0..SIZE).map(move |x| game.tile(x, y))).collect()
+    (0..SIZE)
+        .flat_map(|y| (0..SIZE).map(move |x| game.tile(x, y)))
+        .collect()
 }
 
 #[test]
@@ -33,12 +37,18 @@ fn generated_input_preserves_board_properties() {
             assert_eq!(a.score(), b.score());
             assert_eq!(a.phase(), b.phase());
             assert_eq!(board.iter().filter(|&&tile| tile == 2).count(), 1);
-            assert_eq!(board.iter().filter(|&&tile| tile == 1 || tile == 2).count(),
-                       (a.score() + 3) as usize);
-            assert_eq!(board.iter().filter(|&&tile| tile == 3).count(),
-                       usize::from(a.phase() != Phase::Won));
+            assert_eq!(
+                board.iter().filter(|&&tile| tile == 1 || tile == 2).count(),
+                (a.score() + 3) as usize
+            );
+            assert_eq!(
+                board.iter().filter(|&&tile| tile == 3).count(),
+                usize::from(a.phase() != Phase::Won)
+            );
             assert!((score..=score + 1).contains(&a.score()));
-            if phase != Phase::Playing { assert_eq!(board, before); }
+            if phase != Phase::Playing {
+                assert_eq!(board, before);
+            }
         }
     }
 }

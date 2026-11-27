@@ -2,9 +2,30 @@ use std::collections::HashMap;
 
 #[derive(Clone, Copy, Debug)]
 pub enum Op {
-    Push(i32), Load(usize), Store(usize), Add, Sub, Eq, Lt, Or, Not,
-    JumpIf(usize), Requested, Heading, Turn, HeadX, HeadY, Size,
-    IsFruit, Blocked, Move, Score, Spawn, Lose, Win, Halt,
+    Push(i32),
+    Load(usize),
+    Store(usize),
+    Add,
+    Sub,
+    Eq,
+    Lt,
+    Or,
+    Not,
+    JumpIf(usize),
+    Requested,
+    Heading,
+    Turn,
+    HeadX,
+    HeadY,
+    Size,
+    IsFruit,
+    Blocked,
+    Move,
+    Score,
+    Spawn,
+    Lose,
+    Win,
+    Halt,
 }
 
 pub trait Host {
@@ -23,9 +44,12 @@ pub fn assemble(source: &str) -> Result<Vec<Op>, String> {
     let mut instructions = Vec::new();
     for (index, line) in source.lines().enumerate() {
         let text = line.split('#').next().unwrap_or("").trim();
-        if text.is_empty() { continue; }
+        if text.is_empty() {
+            continue;
+        }
         if let Some(label) = text.strip_suffix(':') {
-            if label.is_empty() || label.chars().any(char::is_whitespace)
+            if label.is_empty()
+                || label.chars().any(char::is_whitespace)
                 || labels.insert(label, instructions.len()).is_some()
             {
                 return Err(format!("line {}: invalid or duplicate label", index + 1));
@@ -34,33 +58,56 @@ pub fn assemble(source: &str) -> Result<Vec<Op>, String> {
             instructions.push((index + 1, text));
         }
     }
-    instructions.iter().map(|&(line, text)| {
-        let tokens: Vec<_> = text.split_whitespace().collect();
-        let invalid = || format!("line {line}: invalid instruction: {text}");
-        let op = match tokens.as_slice() {
-            ["push", value] => Op::Push(value.parse().map_err(|_| invalid())?),
-            [kind @ ("load" | "store"), value] => {
-                let slot: usize = value.parse().map_err(|_| invalid())?;
-                if slot >= 4 { return Err(invalid()); }
-                if *kind == "load" { Op::Load(slot) } else { Op::Store(slot) }
-            }
-            ["jump_if", name] => {
-                let target = *labels.get(name).ok_or_else(invalid)?;
-                if target >= instructions.len() { return Err(invalid()); }
-                Op::JumpIf(target)
-            }
-            ["add"] => Op::Add, ["sub"] => Op::Sub, ["eq"] => Op::Eq,
-            ["lt"] => Op::Lt, ["or"] => Op::Or, ["not"] => Op::Not,
-            ["requested"] => Op::Requested, ["heading"] => Op::Heading,
-            ["turn"] => Op::Turn, ["head_x"] => Op::HeadX, ["head_y"] => Op::HeadY,
-            ["size"] => Op::Size, ["is_fruit"] => Op::IsFruit,
-            ["blocked"] => Op::Blocked, ["move"] => Op::Move, ["score"] => Op::Score,
-            ["spawn"] => Op::Spawn, ["lose"] => Op::Lose, ["win"] => Op::Win,
-            ["halt"] => Op::Halt,
-            _ => return Err(invalid()),
-        };
-        Ok(op)
-    }).collect()
+    instructions
+        .iter()
+        .map(|&(line, text)| {
+            let tokens: Vec<_> = text.split_whitespace().collect();
+            let invalid = || format!("line {line}: invalid instruction: {text}");
+            let op = match tokens.as_slice() {
+                ["push", value] => Op::Push(value.parse().map_err(|_| invalid())?),
+                [kind @ ("load" | "store"), value] => {
+                    let slot: usize = value.parse().map_err(|_| invalid())?;
+                    if slot >= 4 {
+                        return Err(invalid());
+                    }
+                    if *kind == "load" {
+                        Op::Load(slot)
+                    } else {
+                        Op::Store(slot)
+                    }
+                }
+                ["jump_if", name] => {
+                    let target = *labels.get(name).ok_or_else(invalid)?;
+                    if target >= instructions.len() {
+                        return Err(invalid());
+                    }
+                    Op::JumpIf(target)
+                }
+                ["add"] => Op::Add,
+                ["sub"] => Op::Sub,
+                ["eq"] => Op::Eq,
+                ["lt"] => Op::Lt,
+                ["or"] => Op::Or,
+                ["not"] => Op::Not,
+                ["requested"] => Op::Requested,
+                ["heading"] => Op::Heading,
+                ["turn"] => Op::Turn,
+                ["head_x"] => Op::HeadX,
+                ["head_y"] => Op::HeadY,
+                ["size"] => Op::Size,
+                ["is_fruit"] => Op::IsFruit,
+                ["blocked"] => Op::Blocked,
+                ["move"] => Op::Move,
+                ["score"] => Op::Score,
+                ["spawn"] => Op::Spawn,
+                ["lose"] => Op::Lose,
+                ["win"] => Op::Win,
+                ["halt"] => Op::Halt,
+                _ => return Err(invalid()),
+            };
+            Ok(op)
+        })
+        .collect()
 }
 
 fn pop(stack: &mut Vec<i32>) -> Result<i32, &'static str> {
@@ -95,7 +142,9 @@ pub fn execute(program: &[Op], host: &mut impl Host) -> Result<(), &'static str>
                 stack.push(i32::from(value == 0));
             }
             Op::JumpIf(target) => {
-                if pop(&mut stack)? != 0 { pc = target; }
+                if pop(&mut stack)? != 0 {
+                    pc = target;
+                }
             }
             Op::Requested | Op::Heading | Op::HeadX | Op::HeadY | Op::Size => {
                 stack.push(host.read(op));

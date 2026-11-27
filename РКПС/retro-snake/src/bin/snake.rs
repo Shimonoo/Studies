@@ -7,11 +7,18 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 struct Terminal(String);
 impl Terminal {
     fn raw() -> io::Result<Self> {
-        let saved = Command::new("stty").arg("-g").stdin(Stdio::inherit()).output()?;
-        if !saved.status.success() { return Err(io::Error::other("stty -g failed")); }
+        let saved = Command::new("stty")
+            .arg("-g")
+            .stdin(Stdio::inherit())
+            .output()?;
+        if !saved.status.success() {
+            return Err(io::Error::other("stty -g failed"));
+        }
         let settings = String::from_utf8_lossy(&saved.stdout).trim().to_owned();
         let status = Command::new("stty").args(["raw", "-echo"]).status()?;
-        if !status.success() { return Err(io::Error::other("stty raw failed")); }
+        if !status.success() {
+            return Err(io::Error::other("stty raw failed"));
+        }
         let terminal = Self(settings);
         print!("\x1b[?1049h\x1b[?25l");
         io::stdout().flush()?;
@@ -26,7 +33,12 @@ impl Drop for Terminal {
     }
 }
 
-enum Key { Direction(i32), Restart, Pause, Quit }
+enum Key {
+    Direction(i32),
+    Restart,
+    Pause,
+    Quit,
+}
 
 fn input() -> mpsc::Receiver<Key> {
     let (sender, receiver) = mpsc::channel();
@@ -37,8 +49,14 @@ fn input() -> mpsc::Receiver<Key> {
         while stream.read_exact(&mut byte).is_ok() {
             let key = match (escape, byte[0]) {
                 (_, 3 | b'q' | b'Q') => Some(Key::Quit),
-                (_, 27) => { escape = 1; continue; }
-                (1, b'[' | b'O') => { escape = 2; continue; }
+                (_, 27) => {
+                    escape = 1;
+                    continue;
+                }
+                (1, b'[' | b'O') => {
+                    escape = 2;
+                    continue;
+                }
                 (2, b'A') | (0, b'w' | b'W') => Some(Key::Direction(0)),
                 (2, b'C') | (0, b'd' | b'D') => Some(Key::Direction(1)),
                 (2, b'B') | (0, b's' | b'S') => Some(Key::Direction(2)),
@@ -50,7 +68,9 @@ fn input() -> mpsc::Receiver<Key> {
             escape = 0;
             if let Some(key) = key {
                 let quit = matches!(key, Key::Quit);
-                if sender.send(key).is_err() || quit { break; }
+                if sender.send(key).is_err() || quit {
+                    break;
+                }
             }
         }
     });
@@ -66,7 +86,9 @@ fn draw(game: &Game, paused: bool) -> io::Result<()> {
     };
     let mut screen = format!(
         "\x1b[H\x1b[2JRETRO SNAKE   |   SCORE {:03}   |   {} / {} BIT\r\n\r\n",
-        game.score(), std::env::consts::ARCH, usize::BITS
+        game.score(),
+        std::env::consts::ARCH,
+        usize::BITS
     );
     for y in 0..SIZE {
         screen.push_str("│");
@@ -80,14 +102,18 @@ fn draw(game: &Game, paused: bool) -> io::Result<()> {
         }
         screen.push_str("│\r\n");
     }
-    screen.push_str(&format!("\r\n{status}\r\nArrows / WASD   P pause   Space restart   Q quit\r\n"));
+    screen.push_str(&format!(
+        "\r\n{status}\r\nArrows / WASD   P pause   Space restart   Q quit\r\n"
+    ));
     let mut out = io::stdout().lock();
     out.write_all(screen.as_bytes())?;
     out.flush()
 }
 
 fn seed() -> u32 {
-    SystemTime::now().duration_since(UNIX_EPOCH).map_or(1, |time| time.as_nanos() as u32)
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map_or(1, |time| time.as_nanos() as u32)
 }
 
 fn main() -> io::Result<()> {
@@ -120,7 +146,9 @@ fn main() -> io::Result<()> {
             }
             Ok(Key::Pause) if game.phase() == Phase::Playing => {
                 paused = !paused;
-                if paused { direction = -1; }
+                if paused {
+                    direction = -1;
+                }
                 next = Instant::now() + interval;
                 draw(&game, paused)?;
             }
