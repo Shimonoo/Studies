@@ -1,7 +1,7 @@
 from pathlib import Path
 
 from assembler import parse
-from codec import encode
+from codec import decode, encode
 
 CASES = [
     (1, "asm", [(26, 28, 43), (46, 9, 55), (49, 238, 60, 20), (59, 23, 65)],
@@ -19,4 +19,10 @@ for task, extension, expected_fields, expected_bytes in CASES:
     program = parse(task, source)
     assert [(ISA[task][op].opcode, *args) for op, args in program] == expected_fields
     assert list(encode(task, program)) == [bytes.fromhex(value) for value in expected_bytes]
+    raw = b"".join(encode(task, program))
+    pc = 0
+    for expected in program:
+        op, args, pc = decode(task, raw, pc, len(raw))
+        assert (op, args) == expected
+    assert pc == len(raw)
     print(f"Задача {task}: поля и все 4 последовательности байтов совпали")

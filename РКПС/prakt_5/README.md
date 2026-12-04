@@ -23,4 +23,10 @@ mkdir -p out
 python3 assembler.py 1 examples/spec1.asm out/spec1.bin --test ir
 python3 assembler.py 1 examples/spec1.asm out/spec1.bin --test bytes
 python3 verify_spec.py
+python3 assembler.py 1 examples/copy1.asm out/copy1.bin
+python3 interpreter.py 1 out/copy1.bin out/copy1.xml 1100 1102
+cat out/copy1.xml
+python3 verify_runs.py
 ```
+
+Модель памяти разреженная: одна адресуемая ячейка хранит целое число. Программа размещается по одному байту на ячейку начиная с 0. Данные и команды используют одну память. Незаписанная ячейка содержит 0. Конец программы определяется размером бинарного файла. Примеры размещают векторы отдельно от инструкций.
