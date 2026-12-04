@@ -21,5 +21,6 @@ Python 3.9 или новее, без внешних библиотек. Номе
 ```bash
 mkdir -p out
 python3 assembler.py 1 examples/spec1.asm out/spec1.bin --test ir
+python3 assembler.py 1 examples/spec1.asm out/spec1.bin --test bytes
 python3 verify_spec.py
 ```

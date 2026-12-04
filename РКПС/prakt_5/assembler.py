@@ -5,6 +5,7 @@ import json
 import re
 from pathlib import Path
 
+from codec import encode
 from isa import ISA
 
 
@@ -69,13 +70,20 @@ def main():
     cli.add_argument("task", type=int, choices=sorted(ISA))
     cli.add_argument("source", type=Path)
     cli.add_argument("output", type=Path)
-    cli.add_argument("--test", choices=["ir"])
+    cli.add_argument("--test", choices=["ir", "bytes"])
     args = cli.parse_args()
     try:
         program = parse(args.task, args.source.read_text(encoding="utf-8"))
         if args.test == "ir":
             show_ir(args.task, program)
             return
+        chunks = list(encode(args.task, program))
+        binary = b"".join(chunks)
+        args.output.write_bytes(binary)
+        print(f"Размер: {len(binary)} байт")
+        if args.test == "bytes":
+            for chunk in chunks:
+                print(", ".join(f"0x{byte:02X}" for byte in chunk))
     except (OSError, ValueError, csv.Error) as error:
         cli.exit(1, f"Ошибка: {error}\n")
 
