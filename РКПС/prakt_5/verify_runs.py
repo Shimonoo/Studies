@@ -53,3 +53,24 @@ def alu():
 
 if __name__ == "__main__":
     alu()
+
+
+def vectors():
+    from generate_examples import INPUT, VECTORS
+
+    for task, group in VECTORS.items():
+        for number, vector in enumerate(group, 1):
+            if task == 1:
+                start = OUTPUT[1]
+                expected = [abs(value) for value in vector]
+            elif task == 2:
+                start = INPUT[2]
+                expected = [pow(value, 153) for value in vector]
+            else:
+                start = INPUT[3]
+                expected = [(value > 0) - (value < 0) for value in vector]
+            check(task, f"vector{number}_", start, expected)
+
+
+if __name__ == "__main__":
+    vectors()
