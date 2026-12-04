@@ -59,3 +59,35 @@ def create_copies():
 
 if __name__ == "__main__":
     create_copies()
+
+
+def alu_program(task, values, exponent=153):
+    rows = initialize(task, values)
+    src = INPUT[task]
+    if task == 2:
+        exponent_address = 190
+        rows.extend([("push", exponent_address), ("push", exponent), ("st",)])
+    for i in range(len(values)):
+        if task == 1:
+            rows.extend([
+                ("li", "r2", src + i), ("ld", "r3", "r2"),
+                ("li", "r4", OUTPUT[task] + i), ("abs", "r4", "r3"),
+            ])
+        elif task == 2:
+            rows.extend([
+                ("push", src), ("push", exponent_address - 1),
+                ("ld", src + i), ("pow", i, 1),
+            ])
+        else:
+            rows.extend([("sgn", src + i), ("st", src + i)])
+    return rows
+
+
+def create_alu():
+    write(1, "alu", alu_program(1, [-7]))
+    write(2, "alu", alu_program(2, [2], 3))
+    write(3, "alu", alu_program(3, [-7]))
+
+
+if __name__ == "__main__":
+    create_alu()

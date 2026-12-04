@@ -41,3 +41,15 @@ def copies():
 
 if __name__ == "__main__":
     copies()
+
+
+def alu():
+    from generate_examples import INPUT
+
+    check(1, "alu", OUTPUT[1], [7])
+    check(2, "alu", INPUT[2], [8])
+    check(3, "alu", INPUT[3], [-1])
+
+
+if __name__ == "__main__":
+    alu()

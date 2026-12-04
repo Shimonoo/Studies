@@ -5,6 +5,7 @@ import xml.etree.ElementTree as ET
 from collections import defaultdict
 from pathlib import Path
 
+from alu import execute_alu
 from codec import decode
 from isa import ISA
 
@@ -63,7 +64,7 @@ class Machine:
             if op == "st":
                 memory[args[0]] = self.acc
                 return
-        raise ValueError(f"Команда {op} вне набора этого этапа")
+        execute_alu(self, op, args)
 
 
 def dump(task, memory, start, end, path):
